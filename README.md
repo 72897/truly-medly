@@ -1,207 +1,90 @@
-# AI Operations Assistant  
-### GenAI Intern Assignment
+# AI operations assistant
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue)
-![Streamlit](https://img.shields.io/badge/Framework-Streamlit-red)
-![LLM](https://img.shields.io/badge/LLM-Google%20Gemini-green)
-![APIs](https://img.shields.io/badge/APIs-GitHub%20%7C%20OpenWeather-orange)
+Ask for live data in plain English. The assistant plans the steps, calls real services, checks the result and answers. Made as a GenAI intern assignment.
 
-An AI-powered operations assistant built using a **multi-agent GenAI architecture**.  
-The system converts natural language queries into structured execution plans, calls real-world APIs, verifies outputs using an LLM, and returns reliable structured responses.
+## The problem it solves
 
----
+An answer that needs live data often needs several services. People open one site for the weather and another for repositories and join the results themselves. A chatbot answers from old training data.
 
-## 📌 Problem Statement
+**What users run into**
 
-Design and implement a **production-inspired GenAI system** that:
-- Understands user intent from natural language
-- Plans execution steps using an LLM
-- Interacts with real external APIs
-- Verifies correctness before responding
+- Facts such as star counts or the weather are out of date
+- When one of two services fails, the whole answer fails
+- It is not visible where an answer came from
 
----
+## Features
 
-## 🚀 Setup Instructions (Run Locally)
+- **Planner** turns the question into steps in JSON
+- **Executor** calls the services and collects the raw answers
+- **Verifier** checks that the answer is complete and writes the reply
+- GitHub search and current weather as tools, each in its own file
 
-### 1. Clone the Repository
+## Built with
+
+- Python and Streamlit
+- Google Gemini
+- GitHub REST API and OpenWeather
+
+## Run it locally
+
+You need Python 3.10 or newer.
+
 ```bash
-git clone <your-repo-link>
-cd ai_ops_assistant
-
-2. Create Virtual Environment (Recommended)
-Windows
-
+git clone https://github.com/72897/truly-medly.git
+cd truly-medly
 python -m venv venv
-venv\Scripts\activate
-Mac / Linux
-
-python -m venv venv
-source venv/bin/activate
-
-3. Install Dependencies
+venv\Scripts\activate        # Linux and Mac: source venv/bin/activate
 pip install -r requirements.txt
+```
 
-4. Configure Environment Variables
-Create a .env file from the template:
-
-cp .env.example .env
-Add your API keys inside .env.
-
-5. Run the Application
+```bash
+cp .env.example .env        # then add your keys
 streamlit run app.py
+```
 
-Open in browser:
-http://localhost:8501
+Open http://localhost:8501.
 
-🔐 Environment Variables (.env.example)
-GOOGLE_API_KEY=your_gemini_api_key
-GITHUB_TOKEN=your_github_personal_access_token
-WEATHER_API_KEY=your_openweather_api_key
+## Settings
 
+| Name | Meaning |
+| --- | --- |
+| `GOOGLE_API_KEY` | Google Gemini key |
+| `GITHUB_TOKEN` | GitHub token, for a higher request limit |
+| `WEATHER_API_KEY` | OpenWeather key |
 
-🧠 System Architecture
-The system follows a multi-agent execution pipeline with strict separation of responsibilities.
+## How it works
 
-Diagram
+```mermaid
 flowchart LR
-    User --> UI[Streamlit UI]
-    UI --> Planner[Planner Agent]
-    Planner --> Executor[Executor Agent]
-    Executor --> Tools[External APIs]
+    User --> UI[Streamlit page]
+    UI --> Planner
+    Planner --> Executor
+    Executor --> Tools[GitHub and weather]
     Tools --> Executor
-    Executor --> Verifier[Verifier Agent]
+    Executor --> Verifier
     Verifier --> UI
+```
 
-🤖 Core Agents
-🗂 Planner Agent
-Converts user queries into a structured JSON execution plan
+```text
+app.py          page
+agents/         planner, executor and verifier
+tools/          GitHub and weather
+llm/            Gemini client
+utils/          reads JSON from the model's answer
+```
 
-Uses Gemini LLM
+## Questions to try
 
-Determines:
+- What is the current weather in Delhi?
+- Find the top 3 Python repositories on GitHub
+- Show the most starred JavaScript repositories and the weather in Mumbai
 
-Required tools
+## Limits
 
-Execution order
+- The steps run one after another, and answers are not cached
+- Only GitHub and weather are connected
+- The model can still make a mistake in the plan. The verifier catches many of them, not all
 
-Input parameters
+## Author
 
-⚙️ Executor Agent
-Executes steps defined in the plan
-
-Calls real APIs via tool wrappers
-
-Normalizes inputs to handle LLM variability
-
-Collects raw API responses
-
-✅ Verifier Agent
-Validates API outputs using the LLM
-
-Ensures correctness and completeness
-
-Handles partial or inconsistent results
-
-Formats final user-facing response
-
-🔌 Tools Layer
-Each external API is wrapped inside a dedicated module, ensuring:
-
-Loose coupling
-
-Easy extensibility
-
-Production-like design
-
-🌐 Integrated APIs
-GitHub REST API
-Used to:
-
-Search repositories
-
-Fetch repository metadata
-
-Retrieve star counts and descriptions
-
-OpenWeatherMap API
-Used to:
-
-Fetch real-time weather data
-
-Retrieve temperature and conditions by city
-
-🧪 Example Prompts
-What is the current weather in Delhi?
-Find top 3 Python repositories on GitHub
-Find trending AI repositories and current weather in Bangalore
-Show most starred JavaScript repositories and weather in Mumbai
-Get popular backend framework repositories and weather in Pune
-
-
-⚠️ Known Limitations / Tradeoffs
-Sequential Tool Execution
-API calls are executed sequentially to maintain deterministic behavior.
-
-No Response Caching
-Repeated queries may increase latency and API cost.
-
-LLM Output Variability
-Despite sanitization and normalization, retries may occasionally be required.
-
-Basic UI
-Streamlit is used for rapid prototyping rather than production UI.
-
-Limited Tool Set
-Currently supports GitHub and Weather APIs only.
-
-🔮 Future Improvements
-Parallel API execution
-
-Response caching layer
-
-Cost and latency monitoring
-
-Advanced retry strategies
-
-Web-based dashboard UI
-
-Dynamic tool registry for scalability
-
-📁 Project Structure
-ai_ops_assistant/
-│
-├── app.py
-├── agents/
-│   ├── planner.py
-│   ├── executor.py
-│   └── verifier.py
-│
-├── tools/
-│   ├── github_tool.py
-│   └── weather_tool.py
-│
-├── utils/
-│   └── helpers.py
-│
-├── .env.example
-├── requirements.txt
-└── README.md
-📌 Tech Stack
-Python
-
-Streamlit
-
-Google Gemini LLM
-
-GitHub REST API
-
-OpenWeatherMap API
-
-🧪 Evaluation Readiness Checklist
-✔ Multi-agent architecture
-✔ Real API integrations
-✔ LLM planning + verification
-✔ Modular, scalable design
-✔ Clear documentation
-✔ Reproducible setup
-
+Kunal Singh, [github.com/72897](https://github.com/72897)
